@@ -6,6 +6,10 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 
+	_ "golang.org/x/image/bmp"
+	_ "golang.org/x/image/tiff"
+	_ "golang.org/x/image/webp"
+
 	"os"
 
 	"fyne.io/fyne/v2"
@@ -17,10 +21,14 @@ import (
 
 // 设置常亮
 var (
-	appName        = "微看图 - GO 图片查看器"
-	version        = "1.0.0"
-	author         = "Twen"
-	aboutText      = "微看图 是一个使用 Go 语言和 Fyne 库开发的简单图片查看器。\n\n作者: T wen\n版本: 1.0.0\n版权: Twen © 2026"
+	appName   = "微看图 - GO 图片查看器"
+	version   = "1.0.0"
+	author    = "Twen"
+	aboutText = "微看图 是一个使用 Go 语言和 Fyne 库开发的简单图片查看器。\n\n作者: T wen\n版本: 1.0.0\n版权: Twen © 2026"
+
+	mApp    fyne.App
+	mWindow fyne.Window
+
 	WIN_WIDTH      = float32(800)
 	WIN_HEIGHT     = float32(600)
 	imgList        []fyne.URI
@@ -32,8 +40,8 @@ var (
 
 func main() {
 
-	mApp := app.NewWithID("weikantu")
-	mWindow := mApp.NewWindow(appName)
+	mApp = app.NewWithID("weikantu")
+	mWindow = mApp.NewWindow(appName)
 	icon, _ := os.ReadFile("favicon.ico")
 	mWindow.SetIcon(fyne.NewStaticResource("favicon.ico", icon))
 	// 设置一个菜单
@@ -170,12 +178,7 @@ func main() {
 			dialog.ShowInformation("提示", "请选择图片文件", mWindow)
 			return
 		}
-
-		scroll, err := createZoomImage(uri, mWindow)
-		if err != nil {
-			return
-		}
-		mWindow.SetContent(scroll)
+		showImage(uri, mWindow)
 	}
 
 	// 设置窗口大小

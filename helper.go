@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image"
 
 	"fyne.io/fyne/v2"
@@ -11,7 +12,7 @@ import (
 
 func isImage(ext string) bool {
 	switch ext {
-	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp":
+	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tiff", ".svg":
 		return true
 	}
 	return false
@@ -28,21 +29,25 @@ func NewZoomImg(img *canvas.Image) *ZoomImg {
 func createZoomImage(uri fyne.URI, window fyne.Window) (*container.Scroll, error) {
 	r, err := storage.Reader(uri)
 	if err != nil {
+		fmt.Println("打开失败", err)
 		return nil, err
 	}
 
 	cfg, _, err := image.DecodeConfig(r)
 	r.Close()
 	if err != nil {
+		fmt.Println("打开失败", err)
 		return nil, err
 	}
 
 	imgW := float32(cfg.Width)
 	imgH := float32(cfg.Height)
-
 	img := canvas.NewImageFromURI(uri)
-	// 设置填充模式为原始尺寸
+
 	img.FillMode = canvas.ImageFillContain
+
+	// 设置填充模式为原始尺寸
+
 	img.Resize(fyne.NewSize(imgW, imgH))
 
 	scale := float32(1.0)
@@ -106,4 +111,12 @@ func showImageByIndex(win fyne.Window, index int, fileList []fyne.URI) {
 		return
 	}
 	win.SetContent(scroll)
+}
+
+func showImage(uri fyne.URI, window fyne.Window) {
+	scroll, err := createZoomImage(uri, window)
+	if err != nil {
+		return
+	}
+	window.SetContent(scroll)
 }
